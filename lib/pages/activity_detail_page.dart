@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
-import 'activity_list_page.dart'; // dummyActivities 재사용
 import 'package:go_router/go_router.dart';
 
+import '../models/activity.dart';
+
 class ActivityDetailPage extends StatelessWidget {
-  final int activityId;
+  final Activity activity;
 
   const ActivityDetailPage({
     super.key,
-    required this.activityId,
+    required this.activity,
   });
 
   @override
   Widget build(BuildContext context) {
-    // id로 해당 프로그램 찾기
-    final activity = dummyActivities
-        .firstWhere((a) => a['id'] == activityId, orElse: () => {});
-
-    final String title = activity['title'] as String? ?? '알 수 없는 프로그램';
-    final String place = activity['place'] as String? ?? '';
-    final int price = activity['price'] as int? ?? 0;
+    final title = activity.title;
+    final place = activity.place;
+    final price = activity.price;
 
     return Scaffold(
       appBar: AppBar(
@@ -47,15 +44,16 @@ class ActivityDetailPage extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              '이 영역에는 나중에 Supabase에서 불러온 상세 설명, 진행 대상, 준비물, '
-              '주의사항 같은 내용이 들어갈 거야. 지금은 흐름만 잡는 단계라 더미 텍스트로 대신해 둔다.',
+              'Supabase에서 불러온 상세 설명, 진행 대상, 준비물, 주의사항 등'
+              '우선 더미 텍스트로 대신',
             ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                    context.push('/activity/$activityId/people');
+                  // 인원 선택 화면으로 이동 (지금은 id만 넘기는 구조 유지)
+                  context.push('/activity/${activity.id}/people');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade700,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-
 class DateSelectPage extends StatefulWidget {
   final int activityId;
   final int count; // 인원 수
@@ -21,6 +20,8 @@ class _DateSelectPageState extends State<DateSelectPage> {
 
   @override
   Widget build(BuildContext context) {
+    final today = DateTime.now();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('날짜 선택'),
@@ -42,9 +43,9 @@ class _DateSelectPageState extends State<DateSelectPage> {
 
             // 달력
             CalendarDatePicker(
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now().add(const Duration(days: 60)),
-              initialDate: DateTime.now(),
+              firstDate: DateTime(today.year, today.month, today.day),
+              lastDate: today.add(const Duration(days: 60)),
+              initialDate: today,
               onDateChanged: (value) {
                 setState(() {
                   _selectedDate = value;
@@ -57,7 +58,8 @@ class _DateSelectPageState extends State<DateSelectPage> {
             // 선택된 날짜 표시
             if (_selectedDate != null)
               Text(
-                '선택한 날짜: ${_selectedDate!.year}-${_selectedDate!.month}-${_selectedDate!.day}',
+                '선택한 날짜: '
+                '${_selectedDate!.year}-${_selectedDate!.month}-${_selectedDate!.day}',
                 style: const TextStyle(fontSize: 16),
               ),
 
@@ -72,13 +74,13 @@ class _DateSelectPageState extends State<DateSelectPage> {
                   : () {
                       final dateStr = _selectedDate!.toIso8601String();
 
-                    context.push(
-                      '/checkout'
-                      '?activityId=${widget.activityId}'
-                      '&count=${widget.count}'
-                      '&date=$dateStr',
-                    );
-                  },
+                      context.push(
+                        '/checkout'
+                        '?activityId=${widget.activityId}'
+                        '&count=${widget.count}'
+                        '&date=$dateStr',
+                      );
+                    },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade700,
                   padding: const EdgeInsets.symmetric(vertical: 14),

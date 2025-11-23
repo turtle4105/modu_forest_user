@@ -1,37 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-// 프로그램 더미 데이터 (목록/상세에서 같이 사용)
-const List<Map<String, dynamic>> dummyActivities = [
-  {'id': 1, 'title': '유아 숲체험', 'place': '서울숲',   'price': 12000},
-  {'id': 2, 'title': '초등 자연탐방', 'place': '부산 편백숲', 'price': 15000},
-  {'id': 3, 'title': '가족 힐링 숲놀이', 'place': '제주 곶자왈', 'price': 20000},
-];
+import '../services/activities_service.dart';
+import '../models/activity.dart';
 
-class ActivityListPage extends StatelessWidget {
+class ActivityListPage extends StatefulWidget {
   const ActivityListPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<ActivityListPage> createState() => _ActivityListPageState();
+}
 
+class _ActivityListPageState extends State<ActivityListPage> {
+  final service = ActivitiesService();
+
+  late Future<List<Activity>> activitiesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    activitiesFuture = service.fetchActivities();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('프로그램 목록'),
+        title: const Text("프로그램 목록"),
         backgroundColor: Colors.green.shade700,
         centerTitle: true,
       ),
+      body: FutureBuilder<List<Activity>>(
+        future: activitiesFuture,
+        builder: (context, snapshot) {
+          // 로딩중
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            body: ListView.builder(
-        itemCount: dummyActivities.length,
-        itemBuilder: (context, index) {
-          final item = dummyActivities[index];
+          // 에러 처리 (간단 버전)
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('데이터를 불러오는 중 오류가 발생했어요\n${snapshot.error}'),
+            );
+          }
 
-          return ListTile(
-            title: Text(item['title'] as String),
-            subtitle: Text('${item['place']} / ${item['price']}원'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              context.push('/activity/${item['id']}');
+          // 데이터 없음
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text('등록된 프로그램이 없습니다.'));
+          }
+
+          final activities = snapshot.data!;
+
+          return ListView.builder(
+            itemCount: activities.length,
+            itemBuilder: (context, index) {
+              final activity = activities[index];
+
+              return ListTile(
+                title: Text(activity.title),
+                subtitle: Text("${activity.place} / ${activity.price}원"),
+                trailing: const Icon(Icons.arrow_forward_ios),
+
+                // 상세 페이지로 Activity 객체를 그대로 넘기기
+                onTap: () {
+                  context.push(
+                    '/activity/${activity.id}',
+                    extra: activity, // ← 여기! Activity를 같이 전달
+                  );
+                },
+              );
             },
           );
         },

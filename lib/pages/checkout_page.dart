@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'activity_list_page.dart'; // dummyActivities 재사용
 import 'package:go_router/go_router.dart';
+import '../data/dummy_activities.dart';
 
 class CheckoutPage extends StatelessWidget {
   final int activityId;
